@@ -38,7 +38,7 @@ pipeline {
                         set FLASK_APP=app\\api.py
                         
                         start flask run
-                        start java -jar  c:\\unir\\wiremock-standalone-3.13.2.jar --port 9292 --root-dir test\\wiremock
+                        start java -jar  c:\\unir\\wiremock-standalone-3.13.2.jar --port 9191 --root-dir test\\wiremock
                         set PYTHONPATH=%WORKSPACE%
 
                         ping 127.0.0.1 -n 3
