@@ -5,7 +5,7 @@ from urllib.request import urlopen
 
 import pytest
 
-BASE_URL = "http://172.25.0.10:5000"
+BASE_URL = "http://localhost:5000"
 # BASE_URL_MOCK = "http://localhost:9191"    
 BASE_URL_MOCK = "http://172.25.0.20:9191"    
 DEFAULT_TIMEOUT = 2  # in secs
