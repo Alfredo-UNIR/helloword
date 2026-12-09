@@ -5,8 +5,7 @@ pipeline {
         stage('Get Code') {
             steps {
                 // Obtener código del repo
-                git branch: 'main',
-                    url: 'https://github.com/Alfredo-UNIR/helloword.git'
+                git 'https://github.com/Alfredo-UNIR/helloword.git'
             }
         }
 
