@@ -23,7 +23,7 @@ FROM python:3.15-alpine
 
 # Instala OpenSSH, Java (requerido por el agente de Jenkins), Git y Bash, junto con pytest y flask
 RUN apk add --no-cache openssh openjdk21-jre-headless git bash && \
-    pip install --no-cache-dir --upgrade pip pytest flask && \
+    pip install --no-cache-dir --upgrade pip pytest flask flake8 && \
     ssh-keygen -A && \
     echo "root:unir1234" | chpasswd && \
     sed -i 's/#PermitRootLogin.*/PermitRootLogin yes/' /etc/ssh/sshd_config && \
@@ -35,8 +35,9 @@ EXPOSE 22
 # Mantiene el servidor SSH en primer plano para que el contenedor no se detenga
 CMD ["/usr/sbin/sshd", "-D", "-e"]
 
-## Construir el contenedor
+## Construir la imagen
 docker build -f Dokerfile-linux -t unir_linux_ssh .
 
-## Arrancar el contenedor
-docker run -d --name linux_ssh -p 2222:22 unir_linux_ssh
+## Crear y arrancar el contenedor
+docker run -d --name linux_ssh -p 2222:22 unir_linux
+docker run -d --name linux_ssh -p 3333:22 unir_linux_2
