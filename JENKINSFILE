@@ -1,58 +1,133 @@
 pipeline {
-    agent {label 'windows'}
+    agent none
 
     stages {
         stage('Get Code') {
+            agent {label 'unir_linux_1'}
             steps {
                 // Obtener código del repo
                 git 'https://github.com/Alfredo-UNIR/helloword.git'
+                stash name: 'codigo-fuente', excludes: '.git/**'
+                sh '''
+                	echo "Usuario: $(whoami)"
+                    echo "Host: $(hostname)"
+                    echo "Workspace: ${WORKSPACE}"
+                '''
+            }
+            post {  //Esto es para que borre siempre el workspace aunque la etapa de un error.
+                always { cleanWs() }
             }
         }
 
     stage('Build') {
+        agent {label 'unir_linux_2'}
         steps {
             echo 'Eyyyy, esto es Python. No hay que compilar nada!!!'
-	    echo WORKSPACE
-	    bat 'dir'
+	        sh '''
+	            ls -la
+	            echo 'No debería de mostrar nada porque no hecho unstash'
+	            echo "Usuario: $(whoami)"
+                echo "Host: $(hostname)"
+                echo "Workspace: ${WORKSPACE}"
+	       '''
+	   }
+        post {  //Esto es para que borre siempre el workspace aunque la etapa de un error.
+            always { cleanWs() }
         }
     }
 
+    stage('Static') {
+        agent {label 'unir_linux_2'}
+        steps {
+            unstash 'codigo-fuente'
+            sh '''
+                flake8 --exit-zero --format=pylint app>flake8.out
+                ls -la
+                echo "Usuario: $(whoami)"
+                echo "Host: $(hostname)"
+                echo "Workspace: ${WORKSPACE}"                
+            '''
+            recordIssues tools: [flake8(name: 'Flake8', pattern: 'flake8.out')], qualityGates: [[threshold: 10, type: 'TOTAL', unstable: true], [threshold: 11, type: 'TOTAL', unstable: false]]  
+        }
+        post {  //Esto es para que borre siempre el workspace aunque la etapa de un error.
+            always { cleanWs() }
+        }        
+    }
     stage('Tests')
     {
         parallel {
-
             stage('Unit') {
+                agent {label 'unir_linux_1'}
                 steps {
+                    unstash 'codigo-fuente'
                     catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
-                        bat '''
-                                set PYTHONPATH=%WORKSPACE%
-                                pytest --junitxml=result-unit.xml test\\unit
+                        sh '''
+                                export PYTHONPATH="$WORKSPACE"
+                                pytest --junitxml=result-unit.xml test/unit
+                                echo "Usuario: $(whoami)"
+                                echo "Host: $(hostname)"
+                                echo "Workspace: ${WORKSPACE}"                                
                         '''
+                        stash name: 'res-unit', includes: 'result-*.xml'
                     }
+                }
+                post {  //Esto es para que borre siempre el workspace aunque la etapa de un error.
+                    always { cleanWs() }
                 }
             }
             
             stage('Rest') {
+                agent {label 'unir_linux_2'}
                 steps {
-                    bat '''
-                        set FLASK_APP=app\\api.py
-                        
-                        start flask run
-                        start java -jar  c:\\unir\\wiremock-standalone-3.13.2.jar --port 9191 --root-dir test\\wiremock
-                        set PYTHONPATH=%WORKSPACE%
-
-                        ping 127.0.0.1 -n 3
-
-                        pytest --junitxml=result-rest.xml test\\rest
-                    '''
-                }    
+                    unstash 'codigo-fuente'
+                    catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
+                        sh '''
+                            export FLASK_APP=app/api.py
+                            
+                            flask run &
+                            #start java -jar  c:\\unir\\wiremock-standalone-3.13.2.jar --port 9191 --root-dir test\\wiremock
+                            export PYTHONPATH="$WORKSPACE"
+    
+                            #sleep 3
+    
+                            if ! wget -q --spider http://172.25.0.20:8080/__admin/mappings; then
+                                echo "El contenedor de WireMock no responde"
+                                exit 1
+                            fi
+                 
+    
+                            pytest --junitxml=result-rest.xml test/rest
+                            
+                            echo "Usuario: $(whoami)"
+                            echo "Host: $(hostname)"
+                            echo "Workspace: ${WORKSPACE}"
+                        '''
+                        stash name: 'res-rest', includes: 'result-*.xml'
+                    }
+                } 
+                post {  //Esto es para que borre siempre el workspace aunque la etapa de un error.
+                    always { cleanWs() }
+                }   
             }    
         }
     }
     
     stage ('Results') {
+        agent {label 'unir_linux_1'}
         steps {
+            unstash 'res-unit'
+            unstash 'res-rest'
+           
             junit 'result*.xml'
+            sh '''
+                ls -la
+                echo "Usuario: $(whoami)"
+                echo "Host: $(hostname)"
+                echo "Workspace: ${WORKSPACE}"
+            '''   
+        }
+        post {  //Esto es para que borre siempre el workspace aunque la etapa de un error.
+            always { cleanWs() }
         }
     }
   }
