@@ -7,8 +7,8 @@ import pytest
 
 BASE_URL = "http://localhost:5000"
 # BASE_URL_MOCK = "http://localhost:9191"   Puerto 9191 sería si ejecutaramos wiremock desde un agente fuera del entorno WSL 
-BASE_URL_MOCK = "http://localhost:8080"   # Para pruebas en windows local
-# BASE_URL_MOCK = "http://172.25.0.20:8080"   # esta es para el wiremock de docker cuando se ejecuta desde un contenedor linux dentro del entorno WSL
+# BASE_URL_MOCK = "http://localhost:8080"   # Para pruebas en windows local
+BASE_URL_MOCK = "http://172.25.0.20:8080"   # esta es para el wiremock de docker cuando se ejecuta desde un contenedor linux dentro del entorno WSL
 DEFAULT_TIMEOUT = 2  # in secs
 
 @pytest.mark.api
