@@ -6,8 +6,8 @@ from urllib.request import urlopen
 import pytest
 
 BASE_URL = "http://localhost:5000"
-# BASE_URL_MOCK = "http://localhost:9191"   Puerto 9191 sería si ejecutaramos wiremock desde un agente fuera del entorno WSL 
-BASE_URL_MOCK = "http://172.25.0.20:8080"   
+BASE_URL_MOCK = "http://localhost:9191"   #Puerto 9191 sería si ejecutaramos wiremock desde un agente fuera del entorno WSL 
+# BASE_URL_MOCK = "http://172.25.0.20:8080"   
 DEFAULT_TIMEOUT = 2  # in secs
 
 @pytest.mark.api
