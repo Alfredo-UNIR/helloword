@@ -21,9 +21,15 @@ docker network disconnect bridge jenkins
 
 FROM python:3.15-alpine
 
+ENV JMETER_VERSION=5.6.3
+
 # Instala OpenSSH, Java (requerido por el agente de Jenkins), Git y Bash, junto con pytest y flask
 RUN apk add --no-cache openssh openjdk21-jre-headless git bash && \
-    pip install --no-cache-dir --upgrade pip pytest flask && \
+    pip install --no-cache-dir --upgrade pip pytest flask flake8 bandit coverage && \
+    wget -q -O /tmp/jmeter.tgz "https://dlcdn.apache.org//jmeter/binaries/apache-jmeter-${JMETER_VERSION}.tgz" && \
+    tar -xzf /tmp/jmeter.tgz -C /opt && \
+    rm /tmp/jmeter.tgz && \
+    ln -s "/opt/apache-jmeter-${JMETER_VERSION}/bin/jmeter" /usr/local/bin/jmeter && \
     ssh-keygen -A && \
     echo "root:unir1234" | chpasswd && \
     sed -i 's/#PermitRootLogin.*/PermitRootLogin yes/' /etc/ssh/sshd_config && \
